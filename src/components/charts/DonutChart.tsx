@@ -30,13 +30,10 @@ export function DonutChart({ data, title, centerLabel }: DonutChartProps) {
   if (!total) return <div className="text-stone-400 text-sm text-center py-8">No data</div>;
 
   const CX = 150, CY = 125, OUTER_R = 95, INNER_R = 60;
-  let currentAngle = 0;
-
   const segments = data.map((d, i) => {
+    const startAngle = (data.slice(0, i).reduce((s, x) => s + x.value, 0) / total) * 360;
     const sweep = (d.value / total) * 360;
-    const seg = { ...d, startAngle: currentAngle, endAngle: currentAngle + sweep, index: i };
-    currentAngle += sweep;
-    return seg;
+    return { ...d, startAngle, endAngle: startAngle + sweep, index: i };
   });
 
   return (

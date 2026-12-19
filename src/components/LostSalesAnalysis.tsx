@@ -23,19 +23,16 @@ export function LostSalesAnalysis({ walkins }: LostSalesProps) {
   }));
 
   // Pareto: cumulative %
-  const paretoData = (() => {
-    let cumulative = 0;
-    return reasonsSorted.map(([r, cnt], i) => {
-      cumulative += cnt;
-      return {
-        label: LOST_REASON_LABELS[r as LostReason] ?? r,
-        count: cnt,
-        pct: total > 0 ? (cnt / total) * 100 : 0,
-        cumPct: total > 0 ? (cumulative / total) * 100 : 0,
-        color: CHART_COLORS[i % CHART_COLORS.length],
-      };
-    });
-  })();
+  const paretoData = reasonsSorted.map(([r, cnt], i) => {
+    const cumulative = reasonsSorted.slice(0, i + 1).reduce((s, [, c]) => s + c, 0);
+    return {
+      label: LOST_REASON_LABELS[r as LostReason] ?? r,
+      count: cnt,
+      pct: total > 0 ? (cnt / total) * 100 : 0,
+      cumPct: total > 0 ? (cumulative / total) * 100 : 0,
+      color: CHART_COLORS[i % CHART_COLORS.length],
+    };
+  });
 
   // By salesperson
   const spMap: Record<string, { total: number; lost: number; reasons: Record<string, number> }> = {};
